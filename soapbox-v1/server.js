@@ -102,7 +102,7 @@ app.use(helmet({contentSecurityPolicy: {
 }}));
 app.use('/api', rateLimit({windowMs: 15*60*1000, limit: 600, standardHeaders: 'draft-7', legacyHeaders: false, message: {error:'操作太頻繁，請稍後再試。'}}));
 const writeLimiter = rateLimit({windowMs: 15*60*1000, limit: 15, standardHeaders:'draft-7', legacyHeaders:false, message: {error:'發文或互動過於頻繁，請 15 分鐘後再試。'}});
-app.use((req,res,next)=>express.json({limit:((req.method==='POST'&&req.path==='/api/posts')||(req.method==='PUT'&&/^\/api\/posts\/\d+$/.test(req.path)))?'12mb':'16kb'})(req,res,next));
+app.use((req,res,next)=>express.json({limit:((req.method==='POST'&&(req.path==='/api/posts'||/^\/api\/posts\/\d+\/photo-comments$/.test(req.path)))||(req.method==='PUT'&&/^\/api\/posts\/\d+$/.test(req.path)))?'12mb':'16kb'})(req,res,next));
 const categories = ['公司制度','工作環境','福利建議','心情分享','其他'];
 const clean = (v, max) => typeof v === 'string' ? v.trim().slice(0,max+1) : '';
 const isValid = (s, min, max) => s.length >= min && s.length <= max;
@@ -320,6 +320,7 @@ app.delete('/api/admin/content/:type/:id',(req,res)=>{
  res.json({ok:true});
 });
 
+require('./comment-photo-feature')({app,db,sharp,writeLimiter});
 app.use(express.static(path.join(__dirname,'public'),{index:'index.html',maxAge:0}));
 app.use((err,req,res,next)=>{if(err.type==='entity.too.large')return fail(res,413,'上傳資料太大。');if(err instanceof SyntaxError&&'body'in err)return fail(res,400,'JSON 格式錯誤。');console.error(err);fail(res,500,'伺服器發生錯誤。');});
 app.listen(PORT,()=>console.log(`Soapbox running at http://localhost:${PORT}`));
