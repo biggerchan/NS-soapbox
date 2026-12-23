@@ -13,29 +13,43 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #commentPhotoWrap {display:flex;flex-direction:column;gap:7px;margin:8px 0}
-    #commentPhotoWrap label {font-size:13px;font-weight:700;cursor:pointer}
-    #commentPhotoInput {max-width:100%;font-size:13px}
-    #commentPhotoHelp {font-size:12px;color:#a7a7a7;line-height:1.55}
-    #commentPhotoPreview {max-width:180px;max-height:160px;object-fit:contain;border:1px solid #777;border-radius:8px}
-    .nicebox-comment-picture {max-width:230px;max-height:240px;width:auto;height:auto;object-fit:contain;border-radius:8px;display:block}
-    .nicebox-comment-photo-btn {padding:0;border:0;background:transparent;cursor:zoom-in;margin:8px 0 0;display:block}
-    #commentPhotoRemove {align-self:flex-start;font-size:12px;background:transparent;border:1px solid #777;border-radius:5px;color:inherit;padding:5px 9px}
+    /* 精簡的留言附件工具列 */
+    #commentPhotoWrap {display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;min-width:0}
+    #commentPhotoPick {display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border:1px solid #686868;border-radius:10px;background:#242424;color:#ffe500;cursor:pointer}
+    #commentPhotoPick:hover,#commentPhotoPick:focus-visible {border-color:#ffe500;background:#303030;outline-offset:2px}
+    #commentPhotoPick svg {width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    #commentPhotoInput {display:none!important}
+    #commentPhotoDetails {display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:100%}
+    #commentPhotoDetails[hidden],#commentPhotoPreview[hidden],#commentPhotoRemove[hidden] {display:none!important}
+    #commentPhotoPreview {width:auto!important;height:auto!important;max-width:min(120px,100%)!important;max-height:100px!important;object-fit:contain!important;border:1px solid #666;border-radius:8px}
+    #commentPhotoRemove {font-size:12px;background:transparent;border:1px solid #777;border-radius:7px;color:inherit;padding:7px 10px;cursor:pointer}
+    /* 留言區圖片一律限制在卡片內，避免出現圖片自身的捲軸 */
+    #threadDialog #comments,#threadDialog .comment {min-width:0;max-width:100%;overflow-wrap:anywhere}
+    #threadDialog #comments img,#threadDialog .comment img,#threadDialog #threadPost img {display:block;max-width:100%!important;max-height:240px!important;width:auto!important;height:auto!important;object-fit:contain!important;overflow:clip}
+    #threadDialog .nicebox-comment-photo-btn {display:block;width:fit-content;max-width:100%;padding:0;border:0;background:transparent;cursor:zoom-in;margin:8px 0 0;overflow:visible}
+    #threadDialog .nicebox-comment-picture {display:block;max-width:min(240px,100%)!important;max-height:220px!important;width:auto!important;height:auto!important;object-fit:contain!important;border-radius:8px}
+    @media (max-width: 760px) {
+      #threadDialog .nicebox-comment-picture {max-width:min(200px,100%)!important;max-height:200px!important}
+    }
   `;
   document.head.append(style);
 
   const wrap = document.createElement('div');
   wrap.id = 'commentPhotoWrap';
-  const label = document.createElement('label');
-  label.htmlFor = 'commentPhotoInput';
-  label.textContent = '📷 附加照片（選填，最多 1 張）';
+  const pick = document.createElement('button');
+  pick.id = 'commentPhotoPick';
+  pick.type = 'button';
+  pick.title = '附加照片（選填，最多 1 張；JPG、PNG、WebP，10 MB 以下）';
+  pick.setAttribute('aria-label','附加一張照片');
+  pick.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>';
   const input = document.createElement('input');
   input.id = 'commentPhotoInput';
   input.type = 'file';
   input.accept = 'image/jpeg,image/png,image/webp';
-  const help = document.createElement('span');
-  help.id = 'commentPhotoHelp';
-  help.textContent = '限 JPG、PNG、WebP，每張原圖最多 10 MB；會壓縮並清除拍攝資訊。請勿上傳個資或機密。';
+  input.hidden = true;
+  const details = document.createElement('div');
+  details.id = 'commentPhotoDetails';
+  details.hidden = true;
   const preview = document.createElement('img');
   preview.id = 'commentPhotoPreview';
   preview.alt = '準備附加的照片';
@@ -45,8 +59,10 @@
   remove.type = 'button';
   remove.textContent = '移除照片';
   remove.hidden = true;
-  wrap.append(label,input,help,preview,remove);
+  details.append(preview,remove);
+  wrap.append(pick,input,details);
   form.insertBefore(wrap,form.querySelector('.actions'));
+  pick.addEventListener('click',()=>{if(!busy)input.click();});
   const submit = form.querySelector('button[type="submit"]');
 
   function clearPhoto() {
@@ -55,6 +71,7 @@
     preview.removeAttribute('src');
     preview.hidden = true;
     remove.hidden = true;
+    details.hidden = true;
   }
   remove.addEventListener('click',clearPhoto);
   dialog.addEventListener('close',clearPhoto);
@@ -93,6 +110,7 @@
         preview.src = encoded;
         preview.hidden = false;
         remove.hidden = false;
+        details.hidden = false;
       } finally { bitmap.close(); }
     } catch (e) {clearPhoto();message(e.message || '無法讀取照片，請換一張。');}
     finally {busy=false;submit.disabled=false;}
