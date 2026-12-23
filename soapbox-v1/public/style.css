@@ -223,47 +223,48 @@
 }
 
 
-/* NICE BOX 留言照片尺寸修正 */
-
-#threadDialog #comments {
-  min-width: 0;
-  overflow-x: hidden;
-}
-
-#threadDialog #comments .comment {
+/* NICE BOX 留言照片尺寸修正（安全版） */
+#threadDialog .comment {
+  display: block;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
+  height: auto;
 }
 
-/* 留言照片容器 */
-#threadDialog #comments .comment .nicebox-comment-photo-btn {
-  display: block !important;
-  width: fit-content !important;
-  max-width: 100% !important;
+#threadDialog .comment > * {
+  max-width: 100%;
+}
+
+#threadDialog .comment .nicebox-comment-photo-btn {
+  display: inline-block !important;
+  width: auto !important;
+  max-width: min(220px, 100%) !important;
   height: auto !important;
   padding: 0 !important;
-  margin: 8px 0 !important;
+  margin: 8px 0 2px !important;
   border: 0 !important;
   background: transparent !important;
-  overflow: hidden !important;
+  line-height: 0;
 }
 
-/* 所有留言照片保持比例縮小 */
-#threadDialog #comments .comment img {
+#threadDialog .comment .nicebox-comment-photo-btn img,
+#threadDialog .comment img {
   display: block !important;
   width: auto !important;
-  height: auto !important;
-  max-width: min(220px, 100%) !important;
+  max-width: 100% !important;
   max-height: 180px !important;
+  height: auto !important;
   object-fit: contain !important;
   border-radius: 8px;
 }
 
-/* 手機版更小 */
 @media (max-width: 760px) {
-  #threadDialog #comments .comment img {
+  #threadDialog .comment .nicebox-comment-photo-btn {
     max-width: min(180px, 100%) !important;
-    max-height: 160px !important;
+  }
+
+  #threadDialog .comment .nicebox-comment-photo-btn img,
+  #threadDialog .comment img {
+    max-height: 150px !important;
   }
 }
