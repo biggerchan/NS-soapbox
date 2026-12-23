@@ -268,3 +268,69 @@
     max-height: 150px !important;
   }
 }
+/* NICE BOX 留言區空間優化 1.0 */
+
+/* 留言文字輸入框縮短 */
+#threadDialog #commentBody {
+  height: 78px !important;
+  min-height: 78px !important;
+  max-height: 130px;
+  resize: vertical;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* 留言輸入區改成左右排列 */
+#threadDialog #commentForm {
+  display: grid !important;
+  grid-template-columns: minmax(44px, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 10px;
+}
+
+/* 文字框獨立佔滿一整排 */
+#threadDialog #commentBody {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+/* 相機 ICON 靠左 */
+#threadDialog #commentPhotoWrap {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0;
+}
+
+/* 送出留言按鈕靠右 */
+#threadDialog #commentForm .actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 0;
+}
+
+/* 讓留言區有更多閱讀空間 */
+#threadDialog #comments {
+  max-height: min(44vh, 460px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* 手機版微調 */
+@media (max-width: 600px) {
+  #threadDialog #commentBody {
+    height: 72px !important;
+    min-height: 72px !important;
+  }
+
+  #threadDialog #comments {
+    max-height: 42vh;
+  }
+}
