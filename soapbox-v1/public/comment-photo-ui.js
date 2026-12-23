@@ -15,9 +15,9 @@
   style.textContent = `
     /* 精簡的留言附件工具列 */
     #commentPhotoWrap {display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;min-width:0}
-    #commentPhotoPick {display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-width:42px;padding:0;border:1px solid #686868;border-radius:10px;background:#242424;color:#ffe500;cursor:pointer}
+    #threadDialog #commentPhotoPick {display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 44px!important;box-sizing:border-box!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;max-width:44px!important;max-height:44px!important;margin:0!important;padding:0!important;border:1px solid #777!important;border-radius:10px!important;background:#252525!important;color:#ffe500!important;font-size:23px!important;font-weight:normal!important;line-height:1!important;white-space:nowrap!important;vertical-align:middle!important;opacity:1!important;visibility:visible!important;cursor:pointer!important;appearance:none!important;-webkit-appearance:none!important}
     #commentPhotoPick:hover,#commentPhotoPick:focus-visible {border-color:#ffe500;background:#303030;outline-offset:2px}
-    #commentPhotoPick svg {width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    #threadDialog #commentPhotoPick .nicebox-camera-glyph {display:block!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;padding:0!important;margin:0!important;color:#ffe500!important;font-size:23px!important;line-height:1!important;overflow:visible!important}
     #commentPhotoInput {display:none!important}
     #commentPhotoDetails {display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:100%}
     #commentPhotoDetails[hidden],#commentPhotoPreview[hidden],#commentPhotoRemove[hidden] {display:none!important}
@@ -41,7 +41,9 @@
   pick.type = 'button';
   pick.title = '附加照片（選填，最多 1 張；JPG、PNG、WebP，10 MB 以下）';
   pick.setAttribute('aria-label','附加一張照片');
-  pick.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>';
+  pick.innerHTML = '<span class="nicebox-camera-glyph" aria-hidden="true">📷</span>';
+  // 確保既有頁面樣式不會將按鈕縮成小白方塊。
+  pick.style.cssText = 'display:inline-flex!important;align-items:center!important;justify-content:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;margin:0!important;background:#252525!important;border:1px solid #777!important;border-radius:10px!important;opacity:1!important;visibility:visible!important;cursor:pointer!important;';
   const input = document.createElement('input');
   input.id = 'commentPhotoInput';
   input.type = 'file';
